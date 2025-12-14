@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sound</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: #111;
+        color: #fff;
+      }
+
+      .slider-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        width: 250px;
+        position: relative;
+      }
+
+      .slider-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        user-select: none;
+      }
+
+      .slider-root {
+        position: relative;
+        flex-grow: 1;
+        height: 12px;
+        cursor: pointer;
+        background-color: rgba(238, 230, 230, 0.4);
+        border-radius: 9999px;
+        overflow: hidden;
+      }
+
+      .slider-range {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 0%;
+        background-color: #911d1d;
+        border-radius: 9999px;
+        transition: width 0.2s ease;
+      }
+
+      .icon {
+        width: 24px;
+        height: 24px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.2rem;
+        color: #888;
+        transition: transform 0.25s;
+      }
+
+      .icon.scale {
+        transform: scale(1.4);
+      }
+
+      .value-indicator {
+        position: absolute;
+        top: -1.5rem;
+        font-size: 0.75rem;
+        color: #ccc;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="slider-container">
+      <div class="slider-wrapper">
+        <div id="leftIcon" class="icon">🔈</div>
+        <div id="slider" class="slider-root">
+          <div id="sliderRange" class="slider-range"></div>
+        </div>
+        <div id="rightIcon" class="icon">🔊</div>
+      </div>
+      <div id="valueIndicator" class="value-indicator">50</div>
+    </div>
+
+    <script>
+      const slider = document.getElementById("slider");
+      const range = document.getElementById("sliderRange");
+      const valueIndicator = document.getElementById("valueIndicator");
+      const leftIcon = document.getElementById("leftIcon");
+      const rightIcon = document.getElementById("rightIcon");
+
+      const startingValue = 0;
+      const defaultValue = 50;
+      const maxValue = 100;
+      const stepSize = 10;
+      const isStepped = true;
+
+      let currentValue = defaultValue;
+      let dragging = false;
+
+      function updateSlider(value) {
+        const percent =
+          ((value - startingValue) / (maxValue - startingValue)) * 100;
+        range.style.width = `${percent}%`;
+        valueIndicator.textContent = value;
+        valueIndicator.style.left = `calc(${percent}% - 1rem)`;
+      }
+
+      slider.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        slider.setPointerCapture(e.pointerId);
+        moveSlider(e);
+      });
+
+      slider.addEventListener("pointermove", (e) => {
+        if (dragging) moveSlider(e);
+      });
+
+      slider.addEventListener("pointerup", (e) => {
+        dragging = false;
+        leftIcon.classList.remove("scale");
+        rightIcon.classList.remove("scale");
+      });
+
+      function moveSlider(e) {
+        const rect = slider.getBoundingClientRect();
+        let percent = (e.clientX - rect.left) / rect.width;
+        let value = startingValue + percent * (maxValue - startingValue);
+        if (isStepped) {
+          value = Math.round(value / stepSize) * stepSize;
+        }
+        value = Math.min(Math.max(value, startingValue), maxValue);
+        currentValue = value;
+        updateSlider(value);
+
+        if (e.clientX < rect.left) {
+          leftIcon.classList.add("scale");
+          rightIcon.classList.remove("scale");
+        } else if (e.clientX > rect.right) {
+          rightIcon.classList.add("scale");
+          leftIcon.classList.remove("scale");
+        } else {
+          leftIcon.classList.remove("scale");
+          rightIcon.classList.remove("scale");
+        }
+      }
+
+      // Initialize slider
+      updateSlider(defaultValue);
+    </script>
+  </body>
+</html>
